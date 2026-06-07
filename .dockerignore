@@ -1,0 +1,13 @@
+node_modules
+.mastra
+dist
+.git
+.gitignore
+*.db
+*.db-*
+.env
+.env.*
+output.txt
+.netlify
+.vercel
+npm-debug.log*
