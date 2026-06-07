@@ -21,8 +21,17 @@ ENV NODE_ENV=production \
     PORT=4111 \
     MASTRA_STUDIO_PATH=/app/.mastra/output/studio
 
+# curl is used by Coolify's container health check (slim images don't ship curl/wget).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/*
+
 # The build output is self-contained (bundled node_modules + package.json) — just copy it.
 COPY --from=build /app/.mastra/output ./.mastra/output
+
+# Container-level health check (also satisfies Coolify) — hits /health via curl.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+  CMD curl -fsS http://127.0.0.1:4111/health || exit 1
 
 # Persistent LibSQL DB lives here; Coolify mounts a volume at /app/data.
 RUN mkdir -p /app/data \
